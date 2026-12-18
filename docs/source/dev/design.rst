@@ -183,17 +183,18 @@ Steps:
 
 5. **Update Test Fixtures:**
 
-  * Add your strategy class name to the list of `params` in the `@pytest.fixture` decorator of `tests/conftest.strategy_instance`.
-  * Implement an `elif` clause to return the new strategy class instance based on its name in the fixture.
+  * Add your strategy class tuple (e.g., `(MyStrategy, MyStrategy)`) to `STRATEGY_PARAMS` in `tests/conftest.py` (used by `pytest_generate_tests` to parametrize strategy tests).
+  * Implement an `elif` clause in `tests/conftest.strategy_instance` to return the new strategy class instance.
   * Repeat the same for `tests/conftest.strategy_instance_no_meta`.
 
 6. **Skip Undeveloped Tests (Optional):**
 
   * If specific property methods haven't been developed yet, you can temporarily skip their tests by following the skipping guidelines documented in `tests/test_strategies.py`.
 
-7. **Develop Conversion Strategy:**
+7. **Develop and Register Conversion Strategy:**
 
-  * Create a new module in `src/strategies/` named after the metadata standard.
+  * Create a new module in `src/soso/strategies/` named after the metadata standard.
+  * Register the new strategy in `convert()` in `src/soso/main.py` and add an `.. autoclass::` entry in `docs/source/user/api.rst`.
   * Implement the conversion strategy methods one by one within this directory, starting with stubs.
   * As you develop each method, remove the corresponding skip decorator from the related test case in `tests/test_strategies.py` to ensure testing.
   * We advocate for property methods that return useful content. Calling the `utilities.delete_null_values` function, before returning results, helps with this.

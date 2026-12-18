@@ -118,13 +118,13 @@ Commit Messages
 
 Commit messages are incredibly valuable for understanding the project’s code. When crafting your commit message, please provide context about the changes being made and the reasons behind them.
 
-We use the `Angular commit style`_. This allows `Python Semantic Release`_ to streamline the release process. Our project uses this style in full with the notable exceptions that the commit message header should not include the scope value, and that any related GitHub issues should be referenced. For example:
+We use the `Angular commit style`_. This allows `Python Semantic Release`_ to streamline the release process. Scopes are optional and encouraged when they add helpful context, and any related GitHub issues should be referenced. For example:
 
 ``feat: add framework for new feature (#3, #5)``
 
-not
+or
 
-``feat(module): add framework for new feature``
+``fix(context): update namespace URIs (#12)``
 
 Do your best to keep the commit message header from exceeding 52 characters in length, and the commit message body from exceeding 72 characters.
 

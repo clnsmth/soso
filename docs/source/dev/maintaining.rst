@@ -24,7 +24,7 @@ Pull request review facilitates refinement of a contribution before it's incorpo
 Here are steps to help with your pull request review:
 
 1. Start a GitHub review on the pull request.
-2. Check that the :ref:`ci-workflow` passes. Even if successful, check the workflow run logs for Ruff related messages. Though not required, we recommend these messages be addressed.
+2. Check that the :ref:`ci-workflow` passes.
 3. New features or bug-fixes should include tests demonstrating the change.
 4. Review the diffs of code and related documentation.
 5. Check for compliance with our :ref:`commit-messages` style.
@@ -86,8 +86,8 @@ CI Workflow
 
 The CI workflow is run on each pull request and push to `main` branch. It performs the following steps:
 
-1. Formats code in *src/* and *tests/* using `ruff`_. This check is strictly enforced and will fail the workflow.
-2. Analyzes code in *src/* and *tests/* using the project's `ruff`_ configuration (see :ref:`code-format-and-analysis`). This check is not strictly enforced and will not fail the workflow. However, generally, Ruff recommendations should be followed.
+1. Formats code in *src/* and *tests/* in-place using `ruff`_ (run ``uv run ruff format src/ tests/`` locally before pushing so committed files match).
+2. Analyzes code in *src/* and *tests/* using the project's `ruff`_ configuration (see :ref:`code-format-and-analysis`). This check is strictly enforced and will fail the workflow.
 3. Runs tests in *tests/* using `Pytest`_. This check is strictly enforced and will fail the workflow.
 4. Builds the documentation (see :ref:`documentation-contributions`). This check is strictly enforced and will fail the workflow.
 
