@@ -40,5 +40,5 @@ Done means every check exits 0, every intentional conversion-output change has i
 ## Git & releases
 
 - **Branches**: develop on feature branches (`<issue>-<short-description>`) from `main`; `main` requires linear history (rebase-and-merge PRs).
-- **Commits**: write Angular commit headers with an optional scope and related issue references (e.g., `feat: add foo (#12)` or `fix(context): update URIs (#12)`), `<= 52` chars, with body lines wrapped at `<= 72` chars.
+- **Commits**: write Angular commit headers with an optional scope and related issue references (e.g., `feat: add foo (#12)` or `fix(context): update URIs (#12)`), `<= 52` chars. Wrap body lines at `<= 72` chars and explain why the change was made rather than restating the diff.
 - **Releases**: leave version bumps and `CHANGELOG.md` generation to `python-semantic-release` via the manual CD workflow on `main`.
