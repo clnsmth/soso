@@ -1,0 +1,251 @@
+name: codeowner-review
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+concurrency:
+  group: codeowner-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  codeowner-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Evaluate code owner approvals
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            if (!pr || pr.state !== 'open') {
+              core.info('Pull request is not open; skipping codeowner-review check.');
+              return;
+            }
+
+            const { owner, repo } = context.repo;
+            const headSha = pr.head.sha;
+            const baseRef = pr.base.ref;
+            const prAuthor = pr.user.login.toLowerCase();
+
+            // Convert a GitHub CODEOWNERS pattern into a RegExp matching repo-relative paths.
+            function patternToRegex(rawPattern) {
+              const anchored = rawPattern.startsWith('/');
+              const isDir = rawPattern.endsWith('/');
+              let pat = rawPattern;
+              if (anchored) pat = pat.slice(1);
+              if (isDir) pat = pat.slice(0, -1);
+
+              const hasInternalSlash = pat.includes('/');
+              let regexStr = '';
+              for (let i = 0; i < pat.length; i++) {
+                const ch = pat[i];
+                if (ch === '*') {
+                  if (pat[i + 1] === '*') {
+                    regexStr += '.*';
+                    i++;
+                  } else {
+                    regexStr += '[^/]*';
+                  }
+                } else if (ch === '?') {
+                  regexStr += '[^/]';
+                } else if ('\\^$.|+()[]{}'.includes(ch)) {
+                  regexStr += '\\' + ch;
+                } else {
+                  regexStr += ch;
+                }
+              }
+
+              if (isDir) {
+                return new RegExp((anchored || hasInternalSlash ? '^' : '(?:^|/)') + regexStr + '/');
+              }
+              if (anchored || hasInternalSlash) {
+                return new RegExp('^' + regexStr + '(?:/.*)?$');
+              }
+              return new RegExp('(?:^|/)' + regexStr + '$');
+            }
+
+            function parseCodeowners(text) {
+              const rules = [];
+              for (const rawLine of text.split(/\r?\n/)) {
+                const line = rawLine.trim();
+                if (!line || line.startsWith('#')) continue;
+                const tokens = line.split(/\s+/);
+                const pattern = tokens[0];
+                const owners = tokens
+                  .slice(1)
+                  .filter((t) => t.startsWith('@') && !t.includes('/'))
+                  .map((t) => t.slice(1).toLowerCase());
+                if (owners.length === 0) continue;
+                rules.push({
+                  pattern,
+                  isFallback: pattern === '*',
+                  regex: pattern === '*' ? /.*/ : patternToRegex(pattern),
+                  owners,
+                });
+              }
+              return rules;
+            }
+
+            function matchRule(filepath, rules) {
+              let matched = null;
+              for (const rule of rules) {
+                if (rule.regex.test(filepath)) {
+                  matched = rule;
+                }
+              }
+              return matched;
+            }
+
+            // Read CODEOWNERS from the base branch so PRs cannot alter ownership rules.
+            const { data: codeownersData } = await github.rest.repos.getContent({
+              owner,
+              repo,
+              path: '.github/CODEOWNERS',
+              ref: baseRef,
+            });
+            const codeownersText = Buffer.from(codeownersData.content, 'base64').toString('utf8');
+            const rules = parseCodeowners(codeownersText);
+
+            // Gather all changed file paths (including previous paths for renames).
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const pathsToCheck = new Set();
+            for (const file of files) {
+              pathsToCheck.add(file.filename);
+              if (file.previous_filename) {
+                pathsToCheck.add(file.previous_filename);
+              }
+            }
+
+            // Determine latest non-comment review state per reviewer.
+            const reviews = await github.paginate(github.rest.pulls.listReviews, {
+              owner,
+              repo,
+              pull_number: pr.number,
+              per_page: 100,
+            });
+            const latestReviewByUser = new Map();
+            for (const review of reviews) {
+              if (!review.user || review.state === 'COMMENTED' || review.state === 'PENDING') {
+                continue;
+              }
+              latestReviewByUser.set(review.user.login.toLowerCase(), review);
+            }
+
+            // Only approvals on the latest head commit count (stale approvals are ignored).
+            const validApprovers = new Set();
+            for (const [login, review] of latestReviewByUser.entries()) {
+              if (review.state === 'APPROVED' && review.commit_id === headSha) {
+                validApprovers.add(login);
+              }
+            }
+
+            // Cache write/admin maintainer permission checks.
+            const maintainerCache = new Map();
+            async function isMaintainer(username) {
+              if (maintainerCache.has(username)) return maintainerCache.get(username);
+              try {
+                const { data } = await github.rest.repos.getCollaboratorPermissionLevel({
+                  owner,
+                  repo,
+                  username,
+                });
+                const ok = data.permission === 'admin' || data.permission === 'write';
+                maintainerCache.set(username, ok);
+                return ok;
+              } catch {
+                maintainerCache.set(username, false);
+                return false;
+              }
+            }
+
+            let anyMaintainerSatisfiesCore = await isMaintainer(prAuthor);
+            if (!anyMaintainerSatisfiesCore) {
+              for (const approver of validApprovers) {
+                if (await isMaintainer(approver)) {
+                  anyMaintainerSatisfiesCore = true;
+                  break;
+                }
+              }
+            }
+
+            const missingRequirements = new Set();
+            const summaryRows = [];
+
+            for (const filepath of Array.from(pathsToCheck).sort()) {
+              const rule = matchRule(filepath, rules);
+              if (!rule || rule.isFallback) {
+                const satisfied = anyMaintainerSatisfiesCore;
+                if (!satisfied) {
+                  missingRequirements.add('any maintainer (core)');
+                }
+                summaryRows.push([
+                  `\`${filepath}\``,
+                  '`*` (core)',
+                  'Any maintainer (`write`/`admin`)',
+                  satisfied ? 'Satisfied' : 'Pending',
+                ]);
+              } else {
+                const satisfied =
+                  rule.owners.includes(prAuthor) ||
+                  rule.owners.some((o) => validApprovers.has(o));
+                const ownerLabel = rule.owners.map((o) => `@${o}`).join(' or ');
+                if (!satisfied) {
+                  missingRequirements.add(ownerLabel);
+                }
+                summaryRows.push([
+                  `\`${filepath}\``,
+                  `\`${rule.pattern}\``,
+                  ownerLabel,
+                  satisfied ? 'Satisfied' : 'Pending',
+                ]);
+              }
+            }
+
+            const missingList = Array.from(missingRequirements);
+            const passed = missingList.length === 0;
+            const rawDescription = passed
+              ? 'All required code owner approvals satisfied'
+              : `Waiting on approval from: ${missingList.join(', ')}`;
+            const description =
+              rawDescription.length > 140
+                ? rawDescription.slice(0, 137) + '...'
+                : rawDescription;
+
+            await github.rest.repos.createCommitStatus({
+              owner,
+              repo,
+              sha: headSha,
+              state: passed ? 'success' : 'failure',
+              context: 'codeowner-review',
+              description,
+              target_url: `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+            });
+
+            await core.summary
+              .addHeading('Code Owner Review Check')
+              .addRaw(`**PR:** #${pr.number} (\`${headSha.slice(0, 7)}\`) by \`@${prAuthor}\`\n\n`)
+              .addRaw(`**Result:** ${passed ? 'Passed' : description}\n\n`)
+              .addTable([
+                [
+                  { data: 'File', header: true },
+                  { data: 'Matched Rule', header: true },
+                  { data: 'Required Approval', header: true },
+                  { data: 'Status', header: true },
+                ],
+                ...summaryRows,
+              ])
+              .write();
+
+            core.info(description);
