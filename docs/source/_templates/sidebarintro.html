@@ -1,29 +1,26 @@
-<!--Display the project logo at the top of the sidebar-->
+<!-- Display the project logo at the top of the sidebar -->
 <p class="logo">
-  <a href="#">
-    <img class="logo" src="_static/project-sidebar.png" alt="Project logo" />
+  <a href="{{ pathto(master_doc) }}">
+    <img class="logo" src="{{ pathto('_static/project-sidebar.png', 1) }}" alt="soso project logo" />
   </a>
 </p>
 
 <h3>Useful Links</h3>
 <ul>
-  <li><a href="https://soso.readthedocs.io/en/latest/user/quickstart.html">Quickstart</a></li>
-  <li><a href="https://soso.readthedocs.io/en/latest/user/api.html">API Reference</a></li>
-  <li><a href="https://soso.readthedocs.io/en/latest/CHANGELOG.html">Release History</a></li>
-
-  <p></p>
-
-  <li><a href="https://soso.readthedocs.io/en/latest/dev/contributing.html">Contributors Guide</a></li>
-  <li><a href="https://soso.readthedocs.io/en/latest/dev/maintaining.html">Maintainers Guide</a></li>
-  <li><a href="https://soso.readthedocs.io/en/latest/dev/design.html">Project Design</a></li>
-
-  <p></p>
-
-  <li><a href="https://github.com/clnsmth/soso">soso @ GitHub</a></li>
-<!--  <li><a href="https://pypi.org/project/soso/">soso @ PyPI</a></li>-->
-  <li><a href="https://github.com/clnsmth/soso/issues">Issue Tracker</a></li>
-  <li><a href="https://soso.readthedocs.io/en/latest/user/support.html">Support</a></li>
+  <li><a href="{{ pathto('user/quickstart') }}">Quickstart</a></li>
+  <li><a href="{{ pathto('user/api') }}">API Reference</a></li>
+  <li><a href="{{ pathto('CHANGELOG') }}">Release History</a></li>
 </ul>
 
-<div id="native-ribbon">
-</div>
+<ul>
+  <li><a href="{{ pathto('dev/contributing') }}">Contributor's Guide</a></li>
+  <li><a href="{{ pathto('dev/maintaining') }}">Maintainers Guide</a></li>
+  <li><a href="{{ pathto('dev/design') }}">Project Design</a></li>
+</ul>
+
+<ul>
+  <li><a href="https://github.com/clnsmth/soso">soso @ GitHub</a></li>
+  <li><a href="https://pypi.org/project/soso/">soso @ PyPI</a></li>
+  <li><a href="https://github.com/clnsmth/soso/issues">Issue Tracker</a></li>
+  <li><a href="{{ pathto('user/support') }}">Support</a></li>
+</ul>
