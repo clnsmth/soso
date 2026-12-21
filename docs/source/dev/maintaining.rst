@@ -14,12 +14,22 @@ Sometimes we need to meet contributors halfway. This means more work on our part
 
 If you are unable to respond fully to a pull request or issue in a timely manner, please let the contributor know that you will get to it as soon as you can.
 
+Strategy Maintainership
+-----------------------
+
+To scale maintenance without bottlenecking on a single person, each conversion strategy is governed by one or more subject-matter-expert maintainers listed in ``.github/CODEOWNERS``:
+
+* **Strategy paths** (``/src/soso/strategies/<strategy>/``, ``/tests/data/<strategy>/``, ``/tests/test_<strategy>.py``, and strategy-specific documentation) are owned by that strategy's maintainer(s). Changes to these files require the pull request author or a latest-commit approver to be a listed owner for that strategy.
+* **Core and shared seams** (``src/soso/interface.py``, ``src/soso/main.py``, ``src/soso/utilities.py``, ``tests/conftest.py``, ``tests/test_strategies.py``, ``pyproject.toml``, general docs, and ``.github/``) fall under the default ``*`` entry in ``.github/CODEOWNERS``. GitHub still notifies the default core owner(s) on pull requests touching these files so they can weigh in, while any maintainer with repository ``write``/``admin`` access satisfies the merge gate.
+* **Shared-seam communication:** Because ``CODEOWNERS`` does not alert strategy maintainers when shared core files change, ``@mention`` affected strategy maintainers on pull requests that modify shared interfaces, utilities, or strategy tests.
+* **Issue routing:** Bug reports and feature requests include a **Strategy** selector. When a specific strategy is chosen, the ``route-strategy-issues`` workflow looks up ``/src/soso/strategies/<strategy>/`` in ``.github/CODEOWNERS``, applies the ``strategy:<strategy>`` label, and assigns the strategy maintainer(s). General or new-strategy issues remain unassigned for normal triage.
+
 Pull Request Review
 -------------------
 
 Pull request review facilitates refinement of a contribution before it's incorporated into the project. The goals are to ensure the contribution is consistent with the project's design, is well-documented, and is well-tested. We are not looking for perfection, but rather that the contribution does what it is intended to do.
 
-*Though pull request review is required by the project's GitHub branch protection rules, maintainers are allowed to bypass review. Having said this, we generally encourage review in all cases.*
+*Pull request ownership checks are enforced via the ``codeowner-review`` required status check: code owners may merge pull requests touching only files they own, while changes touching files owned by someone else require an approving review from a matching owner on the latest commit. Repository admins can bypass protection rules on ``main``, reserved for trivial mechanical/lint updates or unblocking maintenance when a strategy owner is temporarily unreachable.*
 
 Here are steps to help with your pull request review:
 
@@ -59,13 +69,13 @@ Branch Protection Rules
 
 GitHub branch protection rules are used to help ensure the integrity of the codebase. The following rules are enforced on the ``main`` branch:
 
-* Require a pull request approval before merging
-* Require status checks to pass before merging
+* Require a pull request before merging
+* Require status checks to pass before merging (``ci`` and ``codeowner-review``)
 * Require branches to be up to date before merging
 * Require conversation resolution before merging
 * Require linear history
 
-*The only protection rule maintainers are allowed to ignore is the "pull request approval" requirement. Having said this, we generally encourage review in all cases.*
+*Code owner and maintainer approval is enforced by the ``codeowner-review`` status check rather than GitHub's native minimum-review count so solo strategy owners can self-merge pull requests limited to their own strategy. Approvals are invalidated whenever new commits are pushed. Repository admins retain bypass capability for trivial mechanical fixes or when an owner is temporarily unreachable.*
 
 Secrets
 ~~~~~~~
@@ -107,6 +117,14 @@ The CD workflow is run via workflow dispatch for releases. It performs the follo
 
 1. Runs `Python Semantic Release`_ to update the changelog, build the distributions, bump the version number, and tag the release.
 2. Publishes the package to PyPI.
+
+Governance Workflows
+^^^^^^^^^^^^^^^^^^^^
+
+Two lightweight GitHub Actions workflows support per-strategy governance using ``.github/CODEOWNERS`` as the single source of truth:
+
+* **``codeowner-review``** (``.github/workflows/codeowner-review.yml``): Runs on pull request updates and reviews, posting the required ``codeowner-review`` commit status to the pull request head commit. Explicit strategy paths require author ownership or a latest-commit approval from a listed strategy owner; ``*`` core paths pass when authored or approved on the latest commit by any maintainer with ``write``/``admin`` access.
+* **``route-strategy-issues``** (``.github/workflows/route-strategy-issues.yml``): Runs when issues are opened, parsing the **Strategy** dropdown from the issue form to apply ``strategy:<strategy>`` labels and assign the strategy's ``CODEOWNERS`` maintainer(s).
 
 .. _developing-features-as-a-maintainer:
 

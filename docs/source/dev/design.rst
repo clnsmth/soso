@@ -211,9 +211,14 @@ Steps:
    * Place helper functions specific to the strategy at the bottom of ``src/soso/strategies/{strategy}/{strategy}.py`` and test them in ``tests/test_{strategy}.py``.
    * Place helpers shared across strategies in ``src/soso/utilities.py`` and test them in ``tests/test_utilities.py``.
 
-9. **Run Verification Checks:**
+9. **Register Strategy Governance (Recommended):**
 
-   * Run ``uv run pytest``, ``uv run ruff format src/ tests/``, ``uv run ruff check src/ tests/``, and ``SPHINXOPTS="-W" uv run make --directory=docs clean html`` to confirm everything passes without warnings.
+   * Add anchored paths for the new strategy (``/src/soso/strategies/{strategy}/``, ``/tests/data/{strategy}/``, ``/tests/test_{strategy}.py``, and any strategy-specific docs) and its maintainer handle(s) to ``.github/CODEOWNERS``.
+   * Add the strategy to the **Strategy** dropdown in ``.github/ISSUE_TEMPLATE/bug_report.yml`` and ``.github/ISSUE_TEMPLATE/feature_request.yml``, and ensure a matching ``strategy:{strategy}`` label exists on GitHub.
+
+10. **Run Verification Checks:**
+
+    * Run ``uv run pytest``, ``uv run ruff format src/ tests/``, ``uv run ruff check src/ tests/``, and ``SPHINXOPTS="-W" uv run make --directory=docs clean html`` to confirm everything passes without warnings.
 
 Alternative Implementations Considered
 --------------------------------------
