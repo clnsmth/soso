@@ -3,8 +3,6 @@
 Quickstart
 ==========
 
-Welcome to the Quickstart guide! Whether you're a beginner or experienced developer, this guide helps you install the package, convert metadata records, validate SOSO markup, and customize outputs for your repository.
-
 Installation
 ------------
 
@@ -16,7 +14,7 @@ Install from PyPI::
 Metadata Conversion
 -------------------
 
-To perform a conversion, specify the file path of the metadata and the desired conversion strategy. Each metadata standard corresponds to a specific strategy.
+Pass a metadata file path and strategy name to ``convert()`` (see :ref:`api` for available strategies):
 
 .. code-block:: python
 
@@ -25,13 +23,11 @@ To perform a conversion, specify the file path of the metadata and the desired c
     >>> r
     '{"@context": ["https://schema.org/", {"prov": "http://www. ..."}]}'
 
-For a list of available strategies, please refer to the documentation of the ``convert`` function in :ref:`api`.
-
 
 Validating SOSO Markup
 ----------------------
 
-You can validate a generated JSON-LD file against the bundled Science On Schema.Org SHACL shape (or a custom Turtle SHACL shape) using ``soso.validation.validate``.
+Validate a JSON-LD file against the bundled SOSO SHACL shape (``soso_common_v1.2.3.ttl``) with ``soso.validation.validate``:
 
 .. code-block:: python
 
@@ -41,15 +37,13 @@ You can validate a generated JSON-LD file against the bundled Science On Schema.
     True
     >>> print(result["report"])
 
-Pass ``shacl_graph="path/to/custom_shape.ttl"`` to validate against a custom SHACL shape instead of the default bundled ``soso_common_v1.2.3.ttl`` resource.
+Pass ``shacl_graph="path/to/custom_shape.ttl"`` to validate against a custom Turtle SHACL shape instead.
 
 
-Adding Unmappable Properties
-----------------------------
+Adding or Overriding Properties
+-------------------------------
 
-Some SOSO properties may not be derived from metadata records alone. In such cases, additional information can be provided via ``kwargs``, where keys match the top-level property name and values are the property value.
-
-For example, the ``url`` property representing the landing page URL does not exist in an EML metadata record, but this information is known to the repository hosting the dataset.
+Some SOSO properties cannot be derived from a metadata record alone—for example, a dataset's landing page ``url`` in EML. Pass them (or override any top-level SOSO property) as ``kwargs``:
 
 .. code-block:: python
 
@@ -58,19 +52,19 @@ For example, the ``url`` property representing the landing page URL does not exi
     >>> r
     '{"@context": ["https://schema.org/", {"prov": "http://www. ..."}]}'
 
-It's worth noting that this ``kwargs`` approach is not limited to supplying unmappable properties; it can be utilized to override any top-level SOSO property.
+Each strategy lists its unmappable properties under ``Notes`` in :ref:`api`.
 
-Unmappable properties are listed in each strategy's documentation in :ref:`api`.
 
-Other Modifications
--------------------
+Post-Processing the Output
+--------------------------
 
-Any additional modifications can be made to the resulting JSON-LD string before it is used. Simply parse the string into a Python dictionary, make the necessary changes, and then convert it back to a JSON-LD string.
+For edits beyond top-level ``kwargs``, parse the returned JSON-LD string with ``json.loads()``, modify the dictionary, and serialize it back.
 
-Wrapping it All Up
-------------------
 
-The ``soso`` package is designed to be both flexible and extensible. By following the examples provided, you can customize the conversion process to meet your specific needs. Below is an example of a wrapper function that supplies repository-specific properties.
+Repository Wrapper Example
+--------------------------
+
+In production, most repositories wrap ``convert()`` to inject repository-specific metadata:
 
 .. code-block:: python
 
@@ -112,7 +106,7 @@ The ``soso`` package is designed to be both flexible and extensible. By followin
 Shared Conversion Scripts
 -------------------------
 
-When data repositories use a common metadata standard and adopt shared infrastructure, such as databases containing ancillary information, a shared conversion script can be used. These scripts reliably reference the shared infrastructure to create a richer SOSO record by incorporating this additional information. Below is a list of available scripts and their usage examples:
+Communities sharing a metadata standard and ancillary databases can build shared conversion scripts on top of ``soso`` to produce richer records:
 
 .. toctree::
    :maxdepth: 1
@@ -125,8 +119,18 @@ Notes
 
 **Adding Vocabularies**
 
-The ``convert`` function only recognizes vocabularies that are specified within its implementation. You can view the source code for more details on these vocabularies. If you add additional vocabularies after conversion, ensure the ``@context`` remains valid JSON-LD.
+``convert()`` only emits ``@context`` entries for vocabularies it recognizes (see ``src/soso/main.py``). If you inject terms from other vocabularies after conversion, add them to ``@context`` yourself to keep the JSON-LD valid.
 
-**Leverage Partial Property Method Implementations**
+**Partial Property Templates**
 
-Before building custom logic for unmappable properties, inspect existing strategy methods for partial templates you can adapt. For example, ``EML.get_subject_of`` sketches most of the ``subjectOf`` structure for an EML dataset, returning ``None`` only because ``contentUrl`` is not present in EML and must be supplied by the hosting repository.
+Before writing custom logic for an unmappable property, check the strategy's source for partial implementations you can adapt. For example, ``EML.get_subject_of`` sketches most of the ``subjectOf`` structure and returns ``None`` only because EML lacks ``contentUrl``.
+
+
+.. _support:
+
+Getting Help
+------------
+
+For questions, bug reports, or feature requests, open an issue on the `GitHub issue tracker`_.
+
+.. _GitHub issue tracker: https://github.com/clnsmth/soso/issues

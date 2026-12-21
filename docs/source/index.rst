@@ -27,7 +27,7 @@ Release v\ |version|. (:ref:`Installation <quickstart>`)
     :target: https://pypi.org/project/soso/
     :alt: Package version
 
-For converting dataset metadata into `Science On Schema.Org`_ markup and validating JSON-LD records against SOSO SHACL shapes.
+Convert dataset metadata into `Science On Schema.Org`_ JSON-LD markup and validate records against SOSO SHACL shapes.
 
 .. _Science On Schema.Org: https://github.com/ESIPFed/science-on-schema.org
 
@@ -48,46 +48,34 @@ Convert a metadata record and validate the resulting JSON-LD:
     >>> result["conforms"]
     True
 
-See the :ref:`quickstart` for full usage examples, customization via ``kwargs``, and shared conversion scripts.
+See the :ref:`quickstart` for full usage, ``kwargs`` customization, and shared conversion scripts.
 
-The User Guide
---------------
-
-This part of the documentation covers installation, conversion, validation, customization, and support.
+User Guide
+----------
 
 .. toctree::
    :maxdepth: 2
 
    user/quickstart
-   user/support
 
-The API Documentation / Guide
------------------------------
-
-If you are looking for information on a specific function, class, or method,
-this part of the documentation is for you.
+API Reference
+-------------
 
 .. toctree::
    :maxdepth: 2
 
    user/api
 
-The Contributor Guide
----------------------
-
-If you want to contribute to the project, this part of the documentation is for
-you.
+Contributor's Guide
+-------------------
 
 .. toctree::
    :maxdepth: 3
 
    dev/contributing
 
-The Maintainer Guide
---------------------
-
-If you are a project maintainer, this part of the documentation is for
-you.
+Maintainers Guide
+-----------------
 
 .. toctree::
    :maxdepth: 3
@@ -97,9 +85,6 @@ you.
 Project Design
 --------------
 
-The project design documentation provides an overview of the project's
-architecture and design decisions.
-
 .. toctree::
    :maxdepth: 3
 
@@ -107,8 +92,6 @@ architecture and design decisions.
 
 Code of Conduct
 ---------------
-
-In the spirit of collaboration, we emphasize the importance of maintaining a respectful and inclusive environment.
 
 .. toctree::
    :maxdepth: 2

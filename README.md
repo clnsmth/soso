@@ -58,4 +58,4 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md), the [Contribu
 
 ## Code of Conduct
 
-In the spirit of collaboration, we emphasize the importance of maintaining a respectful and inclusive environment. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and the full [Code of Conduct](https://soso.readthedocs.io/en/latest/dev/conduct.html) for details.
+Participants are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md) ([Read the Docs](https://soso.readthedocs.io/en/latest/dev/conduct.html)).

@@ -3,96 +3,77 @@
 Contributor's Guide
 ===================
 
-Welcome to the open source community building this toolkit! We're thrilled you're interested in contributing – your ideas and efforts are what make this project thrive.
+Thanks for contributing to ``soso``. All participants are expected to follow the :ref:`Code of Conduct <conduct>`.
 
-We encourage you to explore this guide and familiarize yourself with our collaborative development process. If you have any questions or need help getting started, feel free to reach out on our `GitHub issue`_ tracker.
-
-Be Courteous
-------------
-
-In the spirit of collaboration, we emphasize the importance of maintaining a respectful and inclusive environment.
-
-In this project, we uphold a golden rule that applies to all forms of contribution, including bug reports and feature requests: treat everyone involved with respect. We value the diverse perspectives and experiences of our contributors and encourage constructive and courteous interactions.
-
-See the :ref:`Code of Conduct <conduct>` for details.
-
-Contribution Suitability
-------------------------
-
-The final decision regarding the suitability of a contribution for the project rests with the project maintainers. While we carefully consider all contributions, there may be instances where certain contributions are not aligned with the project's current goals or needs, and as a result, they may be declined.
-
-Need some feedback on whether your idea is suitable for the project? Open a `GitHub issue`_. We're happy to discuss your ideas and provide feedback!
+Maintainers decide whether a contribution fits the project's scope. Before starting significant work, open a `GitHub issue`_—we're happy to give early feedback so your time isn't wasted.
 
 .. _GitHub issue: https://github.com/clnsmth/soso/issues
 
 Code Contributions
 ------------------
 
-Thinking about adding support for a new metadata standard? The section titled :ref:`setting-up-a-new-metadata-conversion-strategy` provides a step-by-step guide.
+Adding support for a new metadata standard? Start with :ref:`setting-up-a-new-metadata-conversion-strategy`.
 
 Prerequisites
 ~~~~~~~~~~~~~
 
-Before getting started, ensure you have:
-
-* Python 3.11 or newer (see ``requires-python`` in ``pyproject.toml``).
-* `uv`_ installed for managing the development environment and running project tools.
+* Python 3.11+ (see ``requires-python`` in ``pyproject.toml``)
+* `uv`_ for environment management and running project tools
 
 .. _uv: https://docs.astral.sh/uv/getting-started/installation/
 
-Steps for Submitting Code
-~~~~~~~~~~~~~~~~~~~~~~~~~
+Workflow
+~~~~~~~~
 
-Here is a sequence of steps to help with your code contribution:
+1. Fork the repository on GitHub and clone your fork.
+2. Create a feature branch from ``main`` (e.g., ``<issue>-<short-description>``; see :ref:`feature-branches`). Rebase on ``main`` to keep history linear.
+3. Install the package and dev tools::
 
-1. Fork the project repository on GitHub and clone your fork locally.
-2. Create a feature branch from ``main`` (for example, ``<issue>-<short-description>``; see :ref:`feature-branches`). Keep your branch up to date with ``main`` by rebasing, as ``main`` requires a linear commit history.
-3. Install the package and development dependencies by running ``uv sync --extra dev`` from the repository root.
-4. Verify that all tests pass on your system by running ``uv run pytest``. A small subset of validation tests require internet access; if you are working offline, run ``uv run pytest -m "not internet_required"`` and note any skipped tests in your pull request. If you require assistance diagnosing unexpected failures, follow the guidelines for filing :ref:`bug-reports`.
-5. Construct test cases that effectively illustrate the bug or feature.
-6. Make your changes:
+       uv sync --extra dev
 
-   * When adding or modifying package dependencies, edit the abstract version ranges directly in ``pyproject.toml`` and keep ``uv.lock`` untracked. Pin Read the Docs documentation dependencies only in ``docs/requirements.txt``.
-   * If your change intentionally alters conversion output, manually inspect the diff and update the corresponding verification snapshot in ``tests/data/<strategy>/<strategy>.json``.
-   * Update documentation where relevant (see :ref:`documentation-contributions`).
+4. Run the existing test suite::
 
-7. Re-run the complete test suite with ``uv run pytest`` to confirm all tests pass.
-8. Format and analyze your code according to our :ref:`code-format-and-analysis` guidelines.
-9. Verify that the documentation builds without warnings following :ref:`documentation-contributions`.
-10. Commit your work following our :ref:`commit-messages` guidelines.
-11. Submit a GitHub Pull Request to the ``main`` branch of the upstream repository.
+       uv run pytest
+
+   If you are working offline, run ``uv run pytest -m "not internet_required"`` and note the skipped tests in your PR.
+5. Add tests covering your bug fix or feature.
+6. Implement your changes:
+
+   * For dependency changes, edit abstract version ranges in ``pyproject.toml`` and keep ``uv.lock`` untracked. Pin Read the Docs dependencies only in ``docs/requirements.txt``.
+   * If conversion output intentionally changes, inspect the diff and update ``tests/data/<strategy>/<strategy>.json``.
+   * Update docs where relevant (see :ref:`documentation-contributions`).
+
+7. Run tests, formatting, linting, and the docs build (see :ref:`code-format-and-analysis` and :ref:`documentation-contributions`).
+8. Commit using :ref:`commit-messages` and open a PR against ``main``.
 
 Code Review
 ~~~~~~~~~~~
 
-Once contributions have undergone a code review process, they will be merged. It is generally recommended to incorporate any feedback received during the code review, unless there are strong objections. If, after submitting your objections, it is determined that the original feedback is still applicable, you will have to either implement the suggested changes or retract your contribution.
+All PRs go through review before merging. Address review feedback or discuss alternatives in the thread; maintainers make the final call if there's disagreement.
 
 .. _code-format-and-analysis:
 
 Code Format and Analysis
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
-Our project uses `ruff`_ for code formatting and static code analysis to ensure the codebase maintains a consistent style as it grows. Both checks can be run from the command line::
+We use `ruff`_ for formatting and linting, and `Python Type Hints`_ across the codebase::
 
     uv run ruff format src/ tests/
     uv run ruff check src/ tests/
 
 .. _ruff: https://docs.astral.sh/ruff/
-
-`Python Type Hints`_ are used to improve static code analysis and code clarity.
-
-*Note: Ruff exceptions may be allowed. If you believe there is a valid reason to deviate from Ruff's requirements for a specific piece of code, please open a GitHub issue to discuss and gain approval for the exception before adding ``# noqa`` or ``per-file-ignores``.*
-
 .. _Python Type Hints: https://peps.python.org/pep-0484/
+
+If a rule genuinely gets in the way, open a `GitHub issue`_ for maintainer approval before adding ``# noqa`` or ``per-file-ignores``.
 
 .. _documentation-contributions:
 
 Documentation Contributions
 ---------------------------
 
-We greatly appreciate any efforts to enhance the project documentation! The documentation files reside within the ``docs/`` directory and are written in `reStructuredText`_. We utilize `Sphinx`_ to generate a comprehensive suite of documentation. API documentation is automatically generated by Sphinx from docstrings formatted using `PEP 287`_ field lists (``:param:``, ``:returns:``) together with Sphinx Napoleon NumPy-style sections (``Attributes:``, ``Notes:``).
+Docs live in ``docs/``, written in `reStructuredText`_ and built with `Sphinx`_. API docs are generated from docstrings using `PEP 287`_ field lists (``:param:``, ``:returns:``) and Sphinx Napoleon sections (``Attributes:``, ``Notes:``).
 
-Build the docs from the command line (warnings are treated as errors in CI and Read the Docs)::
+Build locally with warnings treated as errors (matching CI and Read the Docs)::
 
     SPHINXOPTS="-W" uv run make --directory=docs clean html
 
@@ -102,41 +83,27 @@ Build the docs from the command line (warnings are treated as errors in CI and R
 
 .. _bug-reports:
 
-Bug Reports
------------
+Bug Reports and Feature Requests
+--------------------------------
 
-We value your help in improving this project! To avoid duplicate reports, it's helpful to quickly check the existing `GitHub issues`_ to see if the bug has already been reported.
-
-If you are reporting a bug, please use the `Bug report`_ issue template. We appreciate it!
+Check existing `GitHub issues`_ for duplicates, then open a `Bug report`_ or `Feature request`_ using the matching issue template.
 
 .. _Bug report: https://github.com/clnsmth/soso/issues/new/choose
-.. _GitHub issues: https://github.com/clnsmth/soso/issues
-
-Feature Requests
-----------------
-
-Feature requests help this project grow with the user community. If you have an idea for a new feature, we'd love to hear about it! Before submitting a feature request, we kindly request you to check the existing `GitHub issues`_ to ensure that the feature hasn't been requested.
-
-If you are proposing a feature, please use the `Feature request`_ issue template. Thanks!
-
 .. _Feature request: https://github.com/clnsmth/soso/issues/new/choose
+.. _GitHub issues: https://github.com/clnsmth/soso/issues
 
 .. _commit-messages:
 
 Commit Messages
 ---------------
 
-Commit messages are incredibly valuable for understanding the project's code. When crafting your commit message, please provide context about the changes being made and the reasons behind them.
-
-We use the `Angular commit style`_. This allows `Python Semantic Release`_ to streamline the release process. Scopes are optional and encouraged when they add helpful context, and any related GitHub issues should be referenced. For example:
+Use the `Angular commit style`_, which drives automated releases via `Python Semantic Release`_. Scopes are optional; reference related GitHub issues when applicable:
 
 ``feat: add framework for new feature (#3, #5)``
 
-or
-
 ``fix(context): update namespace URIs (#12)``
 
-Do your best to keep the commit message header from exceeding 52 characters in length, and the commit message body from exceeding 72 characters.
+Keep headers ``<= 52`` characters and wrap body lines at ``<= 72`` characters. Explain *why* the change was made rather than restating the diff.
 
 .. _Angular commit style: https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md
 .. _Python Semantic Release: https://python-semantic-release.readthedocs.io/en/latest/

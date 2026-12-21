@@ -3,107 +3,74 @@
 Maintainers Guide
 =================
 
-Many thanks for your help maintaining our project! Without your contribution, development would be considerably slower and the user community left waiting longer.
+Thanks for helping maintain ``soso``. Maintainers follow the :ref:`Contributor's Guide <contributing>` for all code and doc changes, except you can branch directly on the upstream repository instead of forking (see :ref:`developing-features-as-a-maintainer`).
 
-This document complements the :ref:`Contributor's Guide <contributing>` by providing additional steps for integrating contributions into the project's codebase. As a maintainer, you are also a contributor, so please use the contributor guide when making changes in order to keep the development process open and consistent (note :ref:`developing-features-as-a-maintainer`).
+Strategy Maintainership & Governance
+------------------------------------
 
-Be Courteous
-------------
+Each conversion strategy is owned by one or more subject-matter experts in ``.github/CODEOWNERS``, which serves as the single source of truth for two governance workflows:
 
-Sometimes we need to meet contributors halfway. This means more work on our part, but for the benefit of the project and community. Please be courteous and patient.
-
-If you are unable to respond fully to a pull request or issue in a timely manner, please let the contributor know that you will get to it as soon as you can.
-
-Strategy Maintainership
------------------------
-
-To scale maintenance without bottlenecking on a single person, each conversion strategy is governed by one or more subject-matter-expert maintainers listed in ``.github/CODEOWNERS``:
-
-* **Strategy paths** (``/src/soso/strategies/<strategy>/``, ``/tests/data/<strategy>/``, ``/tests/test_<strategy>.py``, and strategy-specific documentation) are owned by that strategy's maintainer(s). Changes to these files require the pull request author or a latest-commit approver to be a listed owner for that strategy.
-* **Core and shared seams** (``src/soso/interface.py``, ``src/soso/main.py``, ``src/soso/utilities.py``, ``tests/conftest.py``, ``tests/test_strategies.py``, ``pyproject.toml``, general docs, and ``.github/``) fall under the default ``*`` entry in ``.github/CODEOWNERS``. GitHub still notifies the default core owner(s) on pull requests touching these files so they can weigh in, while any maintainer with repository ``write``/``admin`` access satisfies the merge gate.
-* **Shared-seam communication:** Because ``CODEOWNERS`` does not alert strategy maintainers when shared core files change, ``@mention`` affected strategy maintainers on pull requests that modify shared interfaces, utilities, or strategy tests.
-* **Issue routing:** Bug reports and feature requests include a **Strategy** selector. When a specific strategy is chosen, the ``route-strategy-issues`` workflow looks up ``/src/soso/strategies/<strategy>/`` in ``.github/CODEOWNERS``, applies the ``strategy:<strategy>`` label, and assigns the strategy maintainer(s). General or new-strategy issues remain unassigned for normal triage.
+* **Strategy paths** (``/src/soso/strategies/<strategy>/``, ``/tests/data/<strategy>/``, ``/tests/test_<strategy>.py``, and strategy-specific docs): PRs require the author or a latest-commit approver to be a listed owner for that strategy.
+* **Core and shared seams** (``src/soso/interface.py``, ``src/soso/main.py``, ``src/soso/utilities.py``, ``tests/conftest.py``, ``tests/test_strategies.py``, ``pyproject.toml``, general docs, and ``.github/``): Covered by the default ``*`` entry. GitHub notifies core owners, and any maintainer with ``write``/``admin`` access satisfies the merge gate.
+* **Shared-seam notice:** ``CODEOWNERS`` does not notify strategy owners when shared core files change—``@mention`` affected strategy maintainers on PRs touching shared interfaces, utilities, or strategy tests.
+* **``codeowner-review`` workflow** (``.github/workflows/codeowner-review.yml``): Enforces the ownership rules above via a required commit status (rather than GitHub's native minimum-review count) so solo strategy owners can self-merge PRs limited to their own strategy. New commits invalidate prior approvals. Repository admins retain bypass privileges for trivial mechanical/lint fixes or when a strategy owner is unreachable.
+* **``route-strategy-issues`` workflow** (``.github/workflows/route-strategy-issues.yml``): Reads the **Strategy** selector on new bug reports and feature requests, applies ``strategy:<strategy>``, and assigns the matching ``CODEOWNERS`` maintainer(s). General or new-strategy issues remain unassigned for triage.
 
 Pull Request Review
 -------------------
 
-Pull request review facilitates refinement of a contribution before it's incorporated into the project. The goals are to ensure the contribution is consistent with the project's design, is well-documented, and is well-tested. We are not looking for perfection, but rather that the contribution does what it is intended to do.
+We aren't looking for perfection—just that a contribution fits the project's design, works as intended, and is tested and documented. Be courteous, meet contributors halfway when it helps the project, and if you can't review promptly, leave a quick note letting them know when you'll get to it.
 
-*Pull request ownership checks are enforced via the ``codeowner-review`` required status check: code owners may merge pull requests touching only files they own, while changes touching files owned by someone else require an approving review from a matching owner on the latest commit. Repository admins can bypass protection rules on ``main``, reserved for trivial mechanical/lint updates or unblocking maintenance when a strategy owner is temporarily unreachable.*
+Review checklist:
 
-Here are steps to help with your pull request review:
+1. Confirm :ref:`ci-workflow` and ``codeowner-review`` checks pass.
+2. Verify new features and bug fixes include tests.
+3. Review diffs for code, verification snapshots, and documentation.
+4. Check :ref:`commit-messages` compliance.
+5. Approve and rebase-merge into ``main``.
 
-1. Start a GitHub review on the pull request.
-2. Check that the :ref:`ci-workflow` passes.
-3. New features or bug fixes should include tests demonstrating the change.
-4. Review the diffs of code, verification snapshots, and related documentation.
-5. Check for compliance with our :ref:`commit-messages` style.
-6. Submit the review.
+Branches & Releases
+-------------------
 
-When a pull request passes review, it is ready to be merged into the ``main`` branch.
-
-Git and GitHub
---------------
-
-We use a combination of git and GitHub features to version control and manage various aspects of our project. Generally, we prefer small, incremental changes that are easy to review and maintain.
-
-Branch Management
-~~~~~~~~~~~~~~~~~
-
-The ``main`` branch is the releasable state. New work happens on feature branches and is rebased and merged into ``main`` via pull requests. Releases are cut from ``main`` using the :ref:`cd-workflow`.
+Prefer small, incremental PRs that are easy to review.
 
 .. _feature-branches:
 
 Feature Branches
-^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~
 
-Any sort of change, including new features, documentation, refactors, and fixes, should be done on a feature branch to facilitate iterative collaboration. It is helpful when feature branch names reference the issue and describe the feature, for example ``30-release-workflow``.
-
-Releases
-^^^^^^^^
-
-When it's time to create a new release, a project maintainer with repository write access will manually dispatch the :ref:`cd-workflow`, which runs a series of automated tasks.
+``main`` is always releasable. Do all work on feature branches named ``<issue>-<short-description>`` (e.g., ``30-release-workflow``) and rebase-merge via PR.
 
 Branch Protection Rules
 ~~~~~~~~~~~~~~~~~~~~~~~
 
-GitHub branch protection rules are used to help ensure the integrity of the codebase. The following rules are enforced on the ``main`` branch:
+Enforced on ``main``:
 
 * Require a pull request before merging
-* Require status checks to pass before merging (``ci`` and ``codeowner-review``)
-* Require branches to be up to date before merging
-* Require conversation resolution before merging
+* Require status checks to pass (``ci`` and ``codeowner-review``)
+* Require branches to be up to date
+* Require conversation resolution
 * Require linear history
 
-*Code owner and maintainer approval is enforced by the ``codeowner-review`` status check rather than GitHub's native minimum-review count so solo strategy owners can self-merge pull requests limited to their own strategy. Approvals are invalidated whenever new commits are pushed. Repository admins retain bypass capability for trivial mechanical fixes or when an owner is temporarily unreachable.*
+Releases
+~~~~~~~~
 
-Secrets
-~~~~~~~
+A maintainer with write access cuts a release by manually dispatching the :ref:`cd-workflow`.
 
-The following GitHub repository secrets are required by the project's GitHub Actions workflows:
-
-* ``RELEASE_TOKEN``: A personal access token of a maintainer with write access, used by `Python Semantic Release`_ in :ref:`cd-workflow` to commit changes created during the release process to the ``main`` branch.
-* ``PYPI_API_TOKEN``: A PyPI API token used by :ref:`cd-workflow` to publish built distributions to PyPI.
-* ``CODECOV_TOKEN``: A Codecov repository upload token used by :ref:`ci-workflow` to publish test coverage reports.
-
-.. _Python Semantic Release: https://python-semantic-release.readthedocs.io/en/latest/
-
-Workflows
-~~~~~~~~~
-
-GitHub Actions are used for continuous integration and delivery.
+GitHub Actions & Secrets
+------------------------
 
 .. _ci-workflow:
 
 CI Workflow
-^^^^^^^^^^^
+~~~~~~~~~~~
 
-The CI workflow runs on each pull request and push to the ``main`` branch. It performs the following steps:
+Runs on every PR and push to ``main``:
 
-1. Formats code in ``src/`` and ``tests/`` in-place using `ruff`_ (run ``uv run ruff format src/ tests/`` locally before pushing so committed files match).
-2. Analyzes code in ``src/`` and ``tests/`` using the project's `ruff`_ configuration (see :ref:`code-format-and-analysis`). This check is strictly enforced and will fail the workflow.
-3. Runs tests in ``tests/`` using `Pytest`_ and uploads coverage to Codecov. This check is strictly enforced and will fail the workflow.
-4. Builds the documentation with warnings treated as errors (see :ref:`documentation-contributions`). This check is strictly enforced and will fail the workflow.
+1. Formats ``src/`` and ``tests/`` with `ruff`_ (run ``uv run ruff format src/ tests/`` locally before pushing so committed files match).
+2. Runs `ruff`_ lint checks on ``src/`` and ``tests/`` (strict).
+3. Runs `Pytest`_ and uploads coverage to Codecov (strict).
+4. Builds Sphinx docs with ``-W`` so warnings fail the build (strict).
 
 .. _ruff: https://docs.astral.sh/ruff/
 .. _Pytest: https://docs.pytest.org/en/latest/
@@ -111,40 +78,41 @@ The CI workflow runs on each pull request and push to the ``main`` branch. It pe
 .. _cd-workflow:
 
 CD Workflow
-^^^^^^^^^^^
+~~~~~~~~~~~
 
-The CD workflow is run via workflow dispatch for releases. It performs the following steps:
+Triggered manually via workflow dispatch:
 
-1. Runs `Python Semantic Release`_ to update the changelog, build the distributions, bump the version number, and tag the release.
-2. Publishes the package to PyPI.
+1. Runs `Python Semantic Release`_ to bump the version, update the changelog, build distributions, and tag the release.
+2. Publishes distributions to PyPI.
 
-Governance Workflows
-^^^^^^^^^^^^^^^^^^^^
+.. _Python Semantic Release: https://python-semantic-release.readthedocs.io/en/latest/
 
-Two lightweight GitHub Actions workflows support per-strategy governance using ``.github/CODEOWNERS`` as the single source of truth:
+Secrets
+~~~~~~~
 
-* **``codeowner-review``** (``.github/workflows/codeowner-review.yml``): Runs on pull request updates and reviews, posting the required ``codeowner-review`` commit status to the pull request head commit. Explicit strategy paths require author ownership or a latest-commit approval from a listed strategy owner; ``*`` core paths pass when authored or approved on the latest commit by any maintainer with ``write``/``admin`` access.
-* **``route-strategy-issues``** (``.github/workflows/route-strategy-issues.yml``): Runs when issues are opened, parsing the **Strategy** dropdown from the issue form to apply ``strategy:<strategy>`` labels and assign the strategy's ``CODEOWNERS`` maintainer(s).
+Required repository secrets:
+
+* ``RELEASE_TOKEN``: Maintainer PAT with write access, used by :ref:`cd-workflow` to commit release changes to ``main``.
+* ``PYPI_API_TOKEN``: PyPI API token used by :ref:`cd-workflow` to publish releases.
+* ``CODECOV_TOKEN``: Codecov upload token used by :ref:`ci-workflow`.
 
 .. _developing-features-as-a-maintainer:
 
 Developing Features as a Maintainer
 -----------------------------------
 
-As a maintainer, when developing a new feature, you don't have to fork the project repository to your personal GitHub and submit pull requests via that route. Rather, you may create a feature branch in the project's remote repository and submit a pull request from there.
+You don't need to fork the repository—create feature branches directly on the upstream remote and open PRs from there.
 
-Dependency and Environment Management
--------------------------------------
+Dependencies
+------------
 
-This project uses `uv`_ to manage dependencies for development and distribution. ``uv`` keeps track of necessary packages and their versions, ensuring a consistent development environment.
-
-As an open-source library distributed on PyPI, package dependencies are defined as abstract version ranges in ``pyproject.toml`` without committing ``uv.lock``. Maintainers do not export or maintain general environment or requirements files; the sole exception is ``docs/requirements.txt``, which pins Sphinx documentation dependencies for Read the Docs builds. GitHub Dependabot runs weekly scans directly against ``pyproject.toml`` and opens pull requests when declared version ranges permit known vulnerabilities.
+This project uses `uv`_ for development and distribution. As a PyPI library, package dependencies use abstract version ranges in ``pyproject.toml`` and ``uv.lock`` stays untracked. Do not commit general requirements files; ``docs/requirements.txt`` is the sole exception (pinned for Read the Docs builds). Dependabot scans ``pyproject.toml`` weekly for vulnerable ranges.
 
 .. _uv: https://docs.astral.sh/uv/
 
-Keeping Current with Science On Schema.Org
-------------------------------------------
+Tracking Upstream SOSO Changes
+------------------------------
 
-Project maintainers are responsible for ensuring mappings stay current with new SOSO conventions. Maintainers should monitor the `Science-On-Schema.org GitHub repository`_ and open a general notice as an issue on our GitHub whenever new changes may impact existing mappings and implementations. This issue serves as a collective call to action for the developer community, encouraging collaboration to update implementations.
+Monitor the `Science-On-Schema.org GitHub repository`_ for convention updates that affect existing mappings, and open a tracking issue on ``soso`` when upstream changes require updates.
 
 .. _Science-On-Schema.org GitHub repository: https://github.com/ESIPFed/science-on-schema.org
