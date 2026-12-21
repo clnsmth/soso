@@ -27,59 +27,33 @@ Release v\ |version|. (:ref:`Installation <quickstart>`)
     :target: https://pypi.org/project/soso/
     :alt: Package version
 
-For converting dataset metadata into `Science On Schema.Org`_ markup.
+For converting dataset metadata into `Science On Schema.Org`_ markup and validating JSON-LD records against SOSO SHACL shapes.
 
 .. _Science On Schema.Org: https://github.com/ESIPFed/science-on-schema.org
 
 -------------------
 
-**Installation**
-
 Install from PyPI::
 
-   $ pip install soso
+    $ pip install soso
 
+Convert a metadata record and validate the resulting JSON-LD:
 
-**Metadata Conversion**
-
-To perform a conversion, specify the file path of the metadata and the desired conversion strategy. Each metadata standard corresponds to a specific strategy.
+.. code-block:: python
 
     >>> from soso.main import convert
-    >>> r = convert(file='metadata.xml', strategy='EML')
-    >>> r
-    '{"@context": ["https://schema.org/", {"prov": "http://www. ..."}]'
+    >>> from soso.validation import validate
+    >>> record = convert(file="metadata.xml", strategy="EML", url="https://example.org/dataset/1")
+    >>> result = validate(data_graph="record.jsonld")
+    >>> result["conforms"]
+    True
 
-For a list of available strategies, please refer to the documentation of the `convert` function.
-
-**Adding Unmappable Properties**
-
-Some SOSO properties may not be derived from metadata records alone. In such cases, additional information can be provided via `kwargs`, where keys match the top level property name, and values are the property value.
-
-For example, the `url` property representing the landing page URL does not exist in an EML metadata record. But this information is known to the repository hosting the dataset.
-
-    >>> kwargs = {'url': 'https://sample-data-repository.org/dataset/472032'}
-    >>> r = convert(file='metadata.xml', strategy='EML', **kwargs)
-    >>> r
-    '{"@context": ["https://schema.org/", {"prov": "http://www. ..."}]'
-
-It's worth noting that this `kwargs` approach is not limited to supplying unmappable properties; it can be utilized to override any top-level SOSO property.
-
-Unmappable properties are listed in the strategy documentation.
-
-**Other Modifications**
-
-Any additional modifications can be made to the resulting JSON-LD string before it is used. Simply parse the string into a Python dictionary, make the necessary changes, and then convert it back to a JSON-LD string.
-
-**Shared Conversion Scripts**
-
-When data repositories use a common metadata standard and adopt shared infrastructure, such as databases containing ancillary information, a shared conversion script can be used. These scripts reliably reference the shared infrastructure to create a richer SOSO record by incorporating this additional information. Below is a list of available scripts and their usage examples:
-
-- :doc:`SPASE-schema.org Conversion Script <user/examples/spase-HowToConvert>`
+See the :ref:`quickstart` for full usage examples, customization via ``kwargs``, and shared conversion scripts.
 
 The User Guide
 --------------
 
-This part of the documentation begins with some background information about `soso`, then focuses on step-by-step instructions for getting the most out of it.
+This part of the documentation covers installation, conversion, validation, customization, and support.
 
 .. toctree::
    :maxdepth: 2
@@ -97,7 +71,6 @@ this part of the documentation is for you.
    :maxdepth: 2
 
    user/api
-
 
 The Contributor Guide
 ---------------------
@@ -137,4 +110,15 @@ Code of Conduct
 
 In the spirit of collaboration, we emphasize the importance of maintaining a respectful and inclusive environment.
 
-See the :ref:`Code of Conduct <conduct>` for details.
+.. toctree::
+   :maxdepth: 2
+
+   dev/conduct
+
+Release History
+---------------
+
+.. toctree::
+   :maxdepth: 1
+
+   CHANGELOG

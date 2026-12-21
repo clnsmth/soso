@@ -7,7 +7,7 @@
 [![DOI](https://zenodo.org/badge/666558073.svg)](https://zenodo.org/badge/latestdoi/666558073)
 ![PyPI - Version](https://img.shields.io/pypi/v/soso?color=blue)
 
-For converting dataset metadata into [Science On Schema.Org](https://github.com/ESIPFed/science-on-schema.org) markup.
+For converting dataset metadata into [Science On Schema.Org](https://github.com/ESIPFed/science-on-schema.org) (SOSO) JSON-LD markup and validating records against SOSO SHACL shapes.
 
 ## Quick Start
 
@@ -15,50 +15,47 @@ For converting dataset metadata into [Science On Schema.Org](https://github.com/
 
 Install from PyPI:
 
-    $ pip install soso
+```bash
+pip install soso
+```
 
-### Metadata Conversion
+### Convert Metadata
 
-To perform a conversion, specify the file path of the metadata and the desired conversion strategy. Each metadata standard corresponds to a specific strategy.
+Specify the metadata file path and conversion strategy (`EML` or `SPASE`), optionally passing repository-specific or override properties via `kwargs`:
 
-    >>> from soso.main import convert
-    >>> r = convert(file='metadata.xml', strategy='EML')
-    >>> r
-    '{"@context": ["https://schema.org/", {"prov": "http://www. ..."}]'
+```python
+from soso.main import convert
 
-For a list of available strategies, please refer to the documentation of the `convert` function.
+record = convert(
+    file="metadata.xml",
+    strategy="EML",
+    url="https://sample-data-repository.org/dataset/472032",
+)
+```
 
-### Adding Unmappable Properties
+### Validate SOSO Markup
 
-Some SOSO properties may not be derived from metadata records alone. In such cases, additional information can be provided via `kwargs`, where keys match the top level property name, and values are the property value.
+Validate a JSON-LD file against the bundled SOSO SHACL shape (or a custom Turtle SHACL shape):
 
-For example, the `url` property representing the landing page URL does not exist in an EML metadata record. But this information is known to the repository hosting the dataset.
+```python
+from soso.validation import validate
 
-    >>> kwargs = {'url': 'https://sample-data-repository.org/dataset/472032'}
-    >>> r = convert(file='metadata.xml', strategy='EML', **kwargs)
-    >>> r
-    '{"@context": ["https://schema.org/", {"prov": "http://www. ..."}]'
+result = validate(data_graph="record.jsonld")
+print(result["conforms"])
+```
 
-It's worth noting that this `kwargs` approach is not limited to supplying unmappable properties; it can be utilized to override any top-level SOSO property.
+For full customization examples, wrapper patterns, and shared conversion scripts (such as the [SPASE-schema.org Conversion Script](https://soso.readthedocs.io/en/latest/user/examples/spase-HowToConvert.html)), see the [Quickstart Guide](https://soso.readthedocs.io/en/latest/user/quickstart.html).
 
-Unmappable properties are listed in the strategy documentation.
+## Documentation
 
-### Other Modifications
+- [User Guide & Quickstart](https://soso.readthedocs.io/en/latest/user/quickstart.html)
+- [API Reference](https://soso.readthedocs.io/en/latest/user/api.html)
+- [Release History](https://soso.readthedocs.io/en/latest/CHANGELOG.html)
 
-Any additional modifications can be made to the resulting JSON-LD string before it is used. Simply parse the string into a Python dictionary, make the necessary changes, and then convert it back to a JSON-LD string.
+## Contributing
 
-### Shared Conversion Scripts
-
-When data repositories use a common metadata standard and adopt shared infrastructure, such as databases containing ancillary information, a shared conversion script can be used. These scripts reliably reference the shared infrastructure to create a richer SOSO record by incorporating this additional information. Below is a list of available scripts and their usage examples:
-
-- [SPASE-schema.org Conversion Script](https://soso.readthedocs.io/en/latest/user/examples/spase-HowToConvert.html)
-
-## API Reference and User Guide
-
-The API reference and user guide are available on [Read the Docs](https://soso.readthedocs.io).
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md), the [Contributor's Guide](https://soso.readthedocs.io/en/latest/dev/contributing.html), and the [Project Design](https://soso.readthedocs.io/en/latest/dev/design.html) documentation to get started.
 
 ## Code of Conduct
 
-In the spirit of collaboration, we emphasize the importance of maintaining a respectful and inclusive environment.
-
-See the [Code of Conduct](https://soso.readthedocs.io/en/latest/dev/conduct.html#conduct) for details.
+In the spirit of collaboration, we emphasize the importance of maintaining a respectful and inclusive environment. See [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and the full [Code of Conduct](https://soso.readthedocs.io/en/latest/dev/conduct.html) for details.
