@@ -40,4 +40,4 @@ jobs:
         token: ${{ secrets.CODECOV_TOKEN }}
 
     - name: Build documentation
-      run: uv run make html --directory docs/
+      run: SPHINXOPTS="-W" uv run make html --directory docs/
