@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440" width="760" height="440" role="img" aria-label="Strategy Pattern class diagram showing Context, StrategyInterface, EML Strategy, and SPASE Strategy">
+  <defs>
+    <marker id="arrow-solid" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 1 1 L 11 6 L 1 11 z" fill="#2c3e50"/>
+    </marker>
+    <marker id="arrow-open" viewBox="0 0 14 14" refX="12" refY="7" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+      <path d="M 1 1 L 13 7 L 1 13 z" fill="#ffffff" stroke="#2c3e50" stroke-width="1.6"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #2c3e50; stroke-width: 1.8; rx: 6; ry: 6; }
+      .divider { stroke: #2c3e50; stroke-width: 1.5; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 16px; font-weight: 600; fill: #2c3e50; text-anchor: middle; }
+      .stereotype { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13px; fill: #546e7a; text-anchor: middle; }
+      .member { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13.5px; fill: #2c3e50; }
+      .edge { fill: none; stroke: #2c3e50; stroke-width: 1.6; }
+      .edge-dashed { fill: none; stroke: #2c3e50; stroke-width: 1.6; stroke-dasharray: 7 5; }
+    </style>
+  </defs>
+
+  <rect width="760" height="440" fill="#ffffff"/>
+
+  <!-- Context box -->
+  <rect class="box" x="30" y="34" width="235" height="156"/>
+  <text class="title" x="147.5" y="64">Context (main.convert)</text>
+  <line class="divider" x1="30" y1="80" x2="265" y2="80"/>
+  <text class="member" x="48" y="108">strategy.get_name()</text>
+  <text class="member" x="48" y="132">strategy.get_description()</text>
+  <text class="member" x="48" y="156">strategy.get_url()</text>
+  <text class="member" x="48" y="176">...</text>
+
+  <!-- StrategyInterface box -->
+  <rect class="box" x="385" y="24" width="245" height="176"/>
+  <text class="stereotype" x="507.5" y="48">«interface»</text>
+  <text class="title" x="507.5" y="70">StrategyInterface</text>
+  <line class="divider" x1="385" y1="86" x2="630" y2="86"/>
+  <text class="member" x="405" y="114">get_name()</text>
+  <text class="member" x="405" y="138">get_description()</text>
+  <text class="member" x="405" y="162">get_url()</text>
+  <text class="member" x="405" y="184">...</text>
+
+  <!-- Context -> StrategyInterface association -->
+  <line class="edge" x1="265" y1="112" x2="381" y2="112" marker-end="url(#arrow-solid)"/>
+
+  <!-- EML Strategy box -->
+  <rect class="box" x="275" y="268" width="215" height="148"/>
+  <text class="title" x="382.5" y="298">EML Strategy</text>
+  <line class="divider" x1="275" y1="312" x2="490" y2="312"/>
+  <text class="member" x="295" y="340">get_name()</text>
+  <text class="member" x="295" y="364">get_description()</text>
+  <text class="member" x="295" y="388">get_url()</text>
+  <text class="member" x="295" y="406">...</text>
+
+  <!-- SPASE Strategy box -->
+  <rect class="box" x="520" y="268" width="215" height="148"/>
+  <text class="title" x="627.5" y="298">SPASE Strategy</text>
+  <line class="divider" x1="520" y1="312" x2="735" y2="312"/>
+  <text class="member" x="540" y="340">get_name()</text>
+  <text class="member" x="540" y="364">get_description()</text>
+  <text class="member" x="540" y="388">get_url()</text>
+  <text class="member" x="540" y="406">...</text>
+
+  <!-- Dashed realization arrows to StrategyInterface -->
+  <path class="edge-dashed" d="M 382.5 268 L 382.5 236 L 507.5 236 L 507.5 204" marker-end="url(#arrow-open)"/>
+  <path class="edge-dashed" d="M 627.5 268 L 627.5 236 L 507.5 236"/>
+</svg>
